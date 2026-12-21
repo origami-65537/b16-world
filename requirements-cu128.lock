@@ -1,0 +1,284 @@
+--index-url https://pypi.org/simple
+
+# Resolved with uv 0.13.6 for Python 3.10/Linux x86-64 from pyproject.toml extras demo,bench,losa.
+# torch is a direct CUDA 12.8 wheel URL so the PyTorch index does
+# not affect dependency resolution for the remaining PyPI packages.
+annotated-doc==0.0.6
+    # via typer
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via httpx2
+apache-tvm-ffi==0.1.16
+    # via
+    #   flashinfer-python
+    #   nvidia-cudnn-frontend
+backports-strenum==1.3.1
+    # via
+    #   cuda-core
+    #   nvidia-cutlass-dsl-libs-base
+    #   nvidia-cutlass-dsl-libs-core
+    #   nvidia-cutlass-dsl-libs-cu12
+    #   nvidia-cutlass-dsl-libs-cu13
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
+click==8.5.1
+    # via
+    #   flashinfer-python
+    #   huggingface-hub
+cuda-bindings==13.4.4
+    # via
+    #   cuda-python
+    #   nvidia-cutlass-dsl-libs-base
+    #   nvidia-cutlass-dsl-libs-core
+    #   nvidia-cutlass-dsl-libs-cu12
+    #   nvidia-cutlass-dsl-libs-cu13
+cuda-core==1.2.2
+    # via
+    #   cuda-python
+    #   nccl-extensions
+    #   nccl4py
+cuda-pathfinder==1.8.3
+    # via
+    #   cuda-bindings
+    #   cuda-core
+    #   cuda-python
+    #   nccl-extensions
+    #   nccl4py
+cuda-python==13.4.4
+    # via flashinfer-python
+cuda-tile==1.7.0
+    # via flashinfer-python
+diffusers==0.33.1
+    # via b16-world (pyproject.toml)
+einops==0.8.2
+    # via
+    #   b16-world (pyproject.toml)
+    #   flashinfer-python
+exceptiongroup==1.3.2
+    # via anyio
+filelock==4.1.0
+    # via
+    #   diffusers
+    #   huggingface-hub
+    #   torch
+flashinfer-python==0.7.1
+    # via b16-world (pyproject.toml)
+fsspec==2026.9.0
+    # via
+    #   huggingface-hub
+    #   torch
+h11==0.16.0
+    # via httpcore2
+hf-xet==1.8.0
+    # via huggingface-hub
+httpcore2==2.14.0
+    # via httpx2
+httpx2==2.14.0
+    # via huggingface-hub
+huggingface-hub==2.4.0
+    # via
+    #   b16-world (pyproject.toml)
+    #   diffusers
+    #   tokenizers
+    #   transformers
+idna==3.20
+    # via
+    #   anyio
+    #   httpx2
+    #   requests
+imageio==2.38.0
+    # via b16-world (pyproject.toml)
+imageio-ffmpeg==0.8.2
+    # via b16-world (pyproject.toml)
+importlib-metadata==9.0.1
+    # via diffusers
+jinja2==3.1.6
+    # via torch
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+mdurl==0.1.2
+    # via markdown-it-py
+mpmath==1.3.0
+    # via sympy
+nccl-extensions==0.2.0
+    # via flashinfer-python
+nccl4py==0.6.0
+    # via
+    #   flashinfer-python
+    #   nccl-extensions
+networkx==3.4.2
+    # via torch
+ninja==1.13.2
+    # via
+    #   b16-world (pyproject.toml)
+    #   flashinfer-python
+numpy==2.2.6
+    # via
+    #   b16-world (pyproject.toml)
+    #   cuda-core
+    #   diffusers
+    #   flashinfer-python
+    #   imageio
+    #   nccl-extensions
+    #   nccl4py
+    #   transformers
+nvidia-cublas-cu12==12.8.4.1
+    # via
+    #   nvidia-cudnn-cu12
+    #   nvidia-cusolver-cu12
+    #   torch
+nvidia-cuda-cupti-cu12==12.8.90
+    # via torch
+nvidia-cuda-nvrtc-cu12==12.8.93
+    # via torch
+nvidia-cuda-runtime-cu12==12.8.90
+    # via torch
+nvidia-cudnn-cu12==9.10.2.21
+    # via torch
+nvidia-cudnn-frontend==1.33.0
+    # via flashinfer-python
+nvidia-cufft-cu12==11.3.3.83
+    # via torch
+nvidia-cufile-cu12==1.13.1.3
+    # via torch
+nvidia-curand-cu12==10.3.9.90
+    # via torch
+nvidia-cusolver-cu12==11.7.3.90
+    # via torch
+nvidia-cusparse-cu12==12.5.8.93
+    # via
+    #   nvidia-cusolver-cu12
+    #   torch
+nvidia-cusparselt-cu12==0.7.1
+    # via torch
+nvidia-cutlass-dsl==4.8.1
+    # via
+    #   flashinfer-python
+    #   nvidia-cudnn-frontend
+nvidia-cutlass-dsl-libs-base==4.8.1
+    # via
+    #   nvidia-cutlass-dsl
+    #   nvidia-cutlass-dsl-libs-cu12
+    #   nvidia-cutlass-dsl-libs-cu13
+nvidia-cutlass-dsl-libs-core==4.8.1
+    # via nvidia-cutlass-dsl-libs-base
+nvidia-cutlass-dsl-libs-cu12==4.8.1
+    # via nvidia-cutlass-dsl
+nvidia-cutlass-dsl-libs-cu13==4.8.1
+    # via nvidia-cutlass-dsl
+nvidia-ml-py==13.615.71
+    # via flashinfer-python
+nvidia-nccl-cu12==2.27.5
+    # via torch
+nvidia-nvjitlink-cu12==12.8.93
+    # via
+    #   nvidia-cufft-cu12
+    #   nvidia-cusolver-cu12
+    #   nvidia-cusparse-cu12
+    #   torch
+nvidia-nvshmem-cu12==3.3.20
+    # via torch
+nvidia-nvtx-cu12==12.8.90
+    # via torch
+packaging==26.4
+    # via
+    #   flashinfer-python
+    #   huggingface-hub
+    #   nccl-extensions
+    #   nccl4py
+    #   transformers
+pillow==12.3.0
+    # via
+    #   b16-world (pyproject.toml)
+    #   diffusers
+    #   imageio
+protobuf==7.36.2
+    # via
+    #   nvidia-cutlass-dsl-libs-base
+    #   nvidia-cutlass-dsl-libs-core
+    #   nvidia-cutlass-dsl-libs-cu12
+    #   nvidia-cutlass-dsl-libs-cu13
+pydantic==2.14.4
+    # via typer
+pydantic-core==2.50.5
+    # via pydantic
+pygments==2.21.0
+    # via rich
+pyyaml==6.0.3
+    # via
+    #   huggingface-hub
+    #   transformers
+regex==2026.9.29
+    # via
+    #   diffusers
+    #   transformers
+requests==2.34.2
+    # via
+    #   diffusers
+    #   flashinfer-python
+rich==15.0.0
+    # via typer
+safetensors==0.8.0
+    # via
+    #   b16-world (pyproject.toml)
+    #   diffusers
+    #   transformers
+shellingham==1.5.4
+    # via typer
+sympy==1.14.0
+    # via torch
+tabulate==0.10.0
+    # via flashinfer-python
+tokenizers==0.23.3
+    # via transformers
+tomli==2.5.0
+    # via huggingface-hub
+torch @ https://download-r2.pytorch.org/whl/cu128/torch-2.9.1%2Bcu128-cp310-cp310-manylinux_2_28_x86_64.whl#sha256=c8d670aa0be6fbecd2b0e7b7d514a104dbdefcc3786ca446cf0c3415043ea40a
+    # via
+    #   b16-world (pyproject.toml)
+    #   flashinfer-python
+tqdm==4.70.1
+    # via
+    #   flashinfer-python
+    #   huggingface-hub
+    #   transformers
+transformers==5.20.2
+    # via b16-world (pyproject.toml)
+triton==3.5.1
+    # via torch
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
+typer==0.29.1
+    # via transformers
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   apache-tvm-ffi
+    #   cuda-tile
+    #   exceptiongroup
+    #   httpx2
+    #   huggingface-hub
+    #   nccl-extensions
+    #   nvidia-cutlass-dsl-libs-base
+    #   nvidia-cutlass-dsl-libs-core
+    #   nvidia-cutlass-dsl-libs-cu12
+    #   nvidia-cutlass-dsl-libs-cu13
+    #   pydantic
+    #   pydantic-core
+    #   torch
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
+urllib3==2.8.0
+    # via requests
+websockets==15.0.1
+    # via b16-world (pyproject.toml)
+zipp==4.1.2
+    # via importlib-metadata

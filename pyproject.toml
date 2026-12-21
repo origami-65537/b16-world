@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "b16-world"
+version = "0.1.0"
+description = "Interactive world-model engine for Blackwell 16GB GPUs"
+readme = "README.md"
+license = "Apache-2.0 AND LicenseRef-Apple-Sample-Code"
+license-files = ["LICENSE", "NOTICE", "engine/b16/licenses/AppleSampleCode.txt"]
+requires-python = ">=3.10"
+dependencies = [
+  "torch==2.9.1+cu128",
+  "transformers==5.20.2",
+  "huggingface-hub>=2.4,<3",
+  "safetensors>=0.8,<0.9",
+  "numpy>=2.2,<3",
+]
+
+[project.optional-dependencies]
+# websockets/Pillow serve the interactive app; diffusers AutoencoderKLWan is
+# lazy initial-image conditioning (text-only runs never import it).
+demo = ["websockets>=15,<16", "Pillow>=12,<13", "diffusers==0.33.1"]
+# SageAttention 2.2.0 is source-only and PyPI has no such release; use
+# scripts/build_sageattention.sh. Keep this extra empty rather than
+# resolving to the incompatible PyPI 1.x package.
+attn = []
+# JIT-builds SM120 sparse kernels at first use; needs a CUDA 12.8 toolkit
+# and gcc/g++ 13 or another CUDA-supported host compiler.
+losa = ["flashinfer-python==0.7.1", "ninja>=1.13,<2"]
+bench = ["einops>=0.8,<0.9", "imageio>=2.38,<3", "imageio-ffmpeg>=0.8,<0.9", "Pillow>=12,<13", "diffusers==0.33.1"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools]
+package-dir = {"" = "engine"}
+
+[tool.setuptools.packages.find]
+where = ["engine"]
+
+[tool.setuptools.package-data]
+b16 = ["licenses/*"]
+
+# uv sync installs the pinned CUDA 12.8 PyTorch wheels automatically.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[tool.ruff]
+line-length = 120
+# scratch contains archived prototype experiments.
+extend-exclude = ["scratch"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["engine"]
+testpaths = ["tests"]

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>b16-world demo</title>
+<style>
+  :root { --cyan:#79e7ff; --amber:#ffd37a; --hud-green:#8fef9a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#111; color:#eee; font:14px system-ui; overflow:hidden; }
+  #stage { position:relative; width:100vw; height:100vh; }
+  #view { width:100%; height:100%; display:block; object-fit:cover;
+          image-rendering:pixelated; background:#050505; }
+  #view.fit { object-fit:contain; }
+  #view.native { width:832px; height:464px; position:absolute; left:50%; top:50%;
+          transform:translate(-50%,-50%); object-fit:none; }
+
+  #hud { position:absolute; left:14px; top:12px; padding:10px 14px;
+         border-radius:8px; background:rgba(0,0,0,.42); white-space:pre;
+         font:12px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;
+         pointer-events:none; letter-spacing:.04em; }
+  #hud .title { color:#fff; font-weight:600; letter-spacing:.1em; }
+  #hud .live { color:var(--hud-green); font-weight:600; }
+#hud .err { color: #ff7755; font-size: 10px; }
+  #hud .label { color:rgba(255,255,255,.55); }
+  #hud .val { color:var(--hud-green); }
+
+  #plus { position:absolute; right:14px; top:12px; width:59px; height:51px;
+          border-radius:9px; border:1px solid rgba(255,255,255,.28);
+          background:rgba(10,14,20,.55); color:#fff; font-size:29px;
+          line-height:1; cursor:pointer; }
+  #plus:hover { background:rgba(30,38,50,.7); }
+
+  #panel { position:absolute; right:14px; top:100px; width:300px; padding:12px;
+           border-radius:10px; border:1px solid rgba(255,255,255,.16);
+           background:rgba(8,12,18,.86); display:none; flex-direction:column; gap:8px; }
+  #panel.open { display:flex; }
+  #panel { max-height:calc(100vh - 70px); overflow:auto; }
+  #panel input[type=text] { width:100%; padding:6px 8px; border-radius:6px;
+           border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06);
+           color:#eee; font:13px system-ui; }
+  #panel input[type=file] { color:#999; font-size:11px; max-width:100%; }
+  #panel button { padding:7px; border-radius:6px; border:1px solid rgba(255,255,255,.25);
+           background:rgba(121,231,255,.16); color:#fff; cursor:pointer; font:13px system-ui; }
+  #panel button:hover { background:rgba(121,231,255,.3); }
+
+  #overlay { position:absolute; right:16px; bottom:16px; display:flex;
+             gap:13px; pointer-events:none; user-select:none;
+             flex-wrap:wrap; justify-content:flex-end; align-content:flex-end;
+             max-width:calc(100vw - 32px); }
+  .pad { display:flex; flex-direction:column; gap:5px; align-items:center; }
+  .movegrid { display:grid; grid-template-columns:repeat(3, 62.4px);
+              grid-template-rows:repeat(2, 57.6px); gap:5px; }
+  .rotgrid { display:grid; grid-template-columns:repeat(2, 62.4px);
+             grid-template-rows:repeat(1, 57.6px); gap:5px; }
+  .key { position:relative; box-sizing:border-box; border-radius:11px;
+         border:1px solid rgba(255,255,255,.22); color:rgba(255,255,255,.62);
+         background:rgba(0,0,0,.38); display:flex;
+         flex-direction:column; align-items:center; justify-content:center;
+         transition:border-color .12s, background .12s, box-shadow .18s; }
+  .key .glyph { font-size:27.6px; line-height:1; opacity:.58; }
+  .key.extra { display:none; opacity:.55; }
+  #stage.extras-on .key.extra { display:flex; }
+  #stage.extras-on .movegrid { grid-template-columns:repeat(4, 62.4px); }
+  #stage.extras-on .rotgrid { grid-template-columns:repeat(3, 62.4px);
+                              grid-template-rows:repeat(2, 57.6px); }
+  .key .cap { position:absolute; right:5px; bottom:2px; font-size:13.2px;
+              color:rgba(255,255,255,.56); }
+  .key.pressed { color:#fff; border-color:var(--cyan);
+                 background:rgba(121,231,255,.3); }
+  .key.pressed .glyph { opacity:1; }
+  .key.applied { border-color:#fff; color:#fff;
+                 background:rgba(255,211,122,.32);
+                 box-shadow:0 0 12px rgba(255,211,122,.8); }
+  .key.applied .glyph { opacity:1; }
+
+
+  #bufferbox { position:absolute; left:50%; bottom:118px; transform:translateX(-50%);
+               width:min(420px,72vw); padding:12px 16px; border-radius:10px;
+               border:1px solid rgba(255,255,255,.2); background:rgba(5,8,12,.86);
+               display:none; text-align:center; pointer-events:none; z-index:4;
+               font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;
+               letter-spacing:.08em; }
+  #bufferbox.show { display:block; }
+  #bufferbox .label { color:#fff; font-weight:600; }
+  #bufferbar { height:7px; margin:8px 0 5px; border-radius:99px; overflow:hidden;
+               background:rgba(255,255,255,.12); }
+  #bufferfill { height:100%; width:0%; border-radius:inherit;
+                background:linear-gradient(90deg,var(--cyan),var(--hud-green));
+                transition:width .25s ease; }
+  #bufferdetail { color:rgba(255,255,255,.58); font-size:10px; }
+
+  #help { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+          padding:18px 22px; border-radius:12px; border:1px solid rgba(255,255,255,.2);
+          background:rgba(5,8,12,.88); color:#dde; font:13px/1.9 system-ui;
+          pointer-events:none; opacity:0; transition:opacity .4s; text-align:center; }
+  #help.show { opacity:1; }
+  #help b { color:var(--cyan); font-weight:600; }
+  #help .dim { color:#778; font-size:11px; }
+
+  #settings { position:absolute; inset:0; display:none; align-items:center;
+              justify-content:center; background:rgba(0,0,0,.35); z-index:5; }
+  #settings.show { display:flex; }
+  #settings .box { width:290px; padding:14px 16px; border-radius:10px;
+              border:1px solid rgba(255,255,255,.18); background:rgba(8,12,18,.92);
+              font:12px/1.9 ui-monospace,monospace; }
+  #settings .head { color:#fff; letter-spacing:.1em; margin-bottom:6px; }
+  #settings .opt { display:block; width:100%; text-align:left; font:inherit;
+              padding:4px 8px; border-radius:6px; border:none; background:none;
+              color:rgba(255,255,255,.6); white-space:nowrap; cursor:pointer; }
+  #settings .opt:hover { background:rgba(255,255,255,.07); }
+  #settings .opt.sel { color:var(--hud-green); background:rgba(143,239,154,.1); }
+  #settings .dim { color:#778; font-size:10px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="view" alt="">
+  <div id="hud"></div>
+  <button id="plus" title="create world">+</button>
+  <div id="panel">
+    <input id="prompt" type="text" value="stonehenge">
+    <input id="image" type="file" accept="image/*">
+    <button id="start">create world</button>
+  </div>
+  <div id="overlay">
+    <div class="pad"><div id="movepad" class="movegrid"></div></div>
+    <div class="pad"><div id="rotpad" class="rotgrid"></div></div>
+  </div>
+  <div id="settings"><div class="box">
+    <div class="head">SETTINGS</div>
+    <button type="button" class="opt sel" data-mode="cover">display: cover (fill screen)</button>
+    <button type="button" class="opt" data-mode="fit">display: fit (letterbox)</button>
+    <button type="button" class="opt" data-mode="native">display: native 832×464</button>
+    <button type="button" class="opt" id="extraControls">extra controls: off</button>
+    <div class="dim">extra controls are out-of-distribution · esc to close</div>
+  </div></div>
+
+  <div id="bufferbox">
+    <div class="label">BUFFERING</div>
+    <div id="bufferbar"><div id="bufferfill"></div></div>
+    <div id="bufferdetail">0 / 1 chunk</div>
+  </div>
+  <div id="help">
+    <b>W A S D</b> move &nbsp;·&nbsp; <b>← →</b> look<br>
+    <span class="dim">release all keys to idle · keys combine · input applies at the next chunk boundary · esc — settings</span>
+  </div>
+</div>
+<script>
+const MOVE_KEYS = [
+  {action:"forward", code:"KeyW", glyph:"↑", label:"W", col:2, row:1},
+  {action:"left", code:"KeyA", glyph:"←", label:"A", col:1, row:2},
+  {action:"backward", code:"KeyS", glyph:"↓", label:"S", col:2, row:2},
+  {action:"right", code:"KeyD", glyph:"→", label:"D", col:3, row:2},
+  {action:"up", code:"KeyR", glyph:"⇧", label:"R", col:4, row:1, extra:true},
+  {action:"down", code:"KeyF", glyph:"⇩", label:"F", col:4, row:2, extra:true},
+];
+const ROT_KEYS = [
+  {action:"pitch_up", code:"ArrowUp", glyph:"↥", label:"↑", col:2, row:1, extra:true},
+  {action:"yaw_left", code:"ArrowLeft", glyph:"⟲", label:"←", col:1, row:1, wideCol:1, wideRow:2},
+  {action:"pitch_down", code:"ArrowDown", glyph:"↧", label:"↓", col:2, row:2, extra:true},
+  {action:"yaw_right", code:"ArrowRight", glyph:"⟳", label:"→", col:2, row:1, wideCol:3, wideRow:2},
+];
+const FRAME_MS = 62.5;  // source video timeline: 16 fps
+const KEYS = [...MOVE_KEYS, ...ROT_KEYS];
+const KEYMAP = Object.fromEntries(KEYS.map(k => [k.code, k.action]));
+const ACTION_ORDER = ["forward", "backward", "left", "right", "up", "down",
+                      "yaw_left", "yaw_right", "pitch_up", "pitch_down"];
+const EXTRA_ACTIONS = new Set(["up", "down", "pitch_up", "pitch_down"]);
+let extraControls = false;
+function canonicalActions(actions) {
+  const active = new Set((actions || []).filter(x => x !== "idle"));
+  return ACTION_ORDER.filter(x => active.has(x));
+}
+function sameActions(a, b) {
+  return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+const keyEls = {};
+const img = document.getElementById("view");
+let currentImageUrl = null;
+const hud = document.getElementById("hud");
+const help = document.getElementById("help");
+const panel = document.getElementById("panel");
+const bufferBox = document.getElementById("bufferbox");
+const bufferFill = document.getElementById("bufferfill");
+const bufferDetail = document.getElementById("bufferdetail");
+let ws = null, desiredActions = [];
+let pressedOrder = [], frameQueue = [], appliedQueue = [], playing = false;
+let statusText = "connecting", genMs = null, gpuMs = null, jpegMs = null, sendMs = null, vram = null;
+let frameTimes = [], inputAt = 0, inputLatency = null;
+const PREBUFFER_CHUNKS = 1;
+let initialBuffering = false, streamDone = false, playbackEpoch = 0;
+
+function makeKey(k, pad) {
+  const el = document.createElement("div");
+  el.className = k.extra ? "key extra" : "key";
+  el.style.gridColumn = k.col;
+  el.style.gridRow = k.row;
+  el.dataset.action = k.action;
+  const glyph = document.createElement("span");
+  glyph.className = "glyph";
+  glyph.textContent = k.glyph;
+  const cap = document.createElement("span");
+  cap.className = "cap";
+  cap.textContent = k.label;
+  el.append(glyph, cap);
+  pad.appendChild(el);
+  keyEls[k.action] = el;
+}
+MOVE_KEYS.forEach(k => makeKey(k, document.getElementById("movepad")));
+ROT_KEYS.forEach(k => makeKey(k, document.getElementById("rotpad")));
+
+
+function queuedChunkCount() {
+  return new Set(frameQueue.map(f => f.chunk)).size;
+}
+function updateBuffering() {
+  if (!initialBuffering) return;
+  const count = Math.min(queuedChunkCount(), PREBUFFER_CHUNKS);
+  bufferFill.style.width = `${(100 * count / PREBUFFER_CHUNKS).toFixed(0)}%`;
+  bufferDetail.textContent = `${count} / ${PREBUFFER_CHUNKS} chunks`;
+  if (count >= PREBUFFER_CHUNKS || (streamDone && frameQueue.length)) {
+    initialBuffering = false;
+    bufferBox.classList.remove("show");
+    if (!playing) playFrames();
+  }
+}
+function startBuffering() {
+  initialBuffering = true;
+  streamDone = false;
+  bufferFill.style.width = "0%";
+  bufferDetail.textContent = `0 / ${PREBUFFER_CHUNKS} chunks`;
+  bufferBox.classList.add("show");
+}
+
+function row(label, value) {
+  return `<span class="label">${label.padEnd(10)}</span>: <span class="val">${value}</span>`;
+}
+function updateHud() {
+  const now = performance.now();
+  frameTimes = frameTimes.filter(t => now - t < 2000);
+  // Use observed inter-frame intervals rather than dividing a partially
+  // filled two-second window by two. The old calculation inevitably showed
+  // ~8 fps after one second of perfect 16 fps playback and then ramped up.
+  let fps = 0;
+  if (frameTimes.length >= 2) {
+    const span = (frameTimes[frameTimes.length - 1] - frameTimes[0]) / 1000;
+    if (span > 0) fps = (frameTimes.length - 1) / span;
+  }
+  const running = statusText === "running";
+  const tag = running ? `<span class="live">// LIVE</span>` : `// ${statusText.toUpperCase()}`;
+  const lines = [`<span class="title">B16 WORLD</span>  ${tag}`];
+  if (errorNote) lines.push(`<span class="err">${errorNote}</span>`);
+  lines.push(row("FPS", fps ? fps.toFixed(1) : "--"));
+  lines.push(row("FRAME TIME", fps ? `${(1000 / fps).toFixed(1)} ms` : "--"));
+  lines.push(row("ACTION LAT", inputLatency != null ? `${inputLatency.toFixed(0)} ms` : "--"));
+  lines.push(row("GEN", genMs != null ? `${genMs.toFixed(0)} ms/chunk` : "--"));
+  if (gpuMs != null && jpegMs != null)
+    lines.push(row("GEN SPLIT", `gpu ${gpuMs.toFixed(0)} + jpeg ${jpegMs.toFixed(0)} + send ${sendMs == null ? "?" : sendMs.toFixed(0)} ms`));
+  lines.push(row("VRAM", vram ? `${vram.alloc} / ${vram.total} GB` : "--"));
+  hud.innerHTML = lines.join("\n");
+}
+let errorNote = "";
+function setStatus(s) { statusText = s; updateHud(); }
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host || "localhost:8160"}/`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => { errorNote = ""; setStatus("connected"); };
+  ws.onclose = () => { setStatus("disconnected"); setTimeout(connect, 1200); };
+  ws.onmessage = e => {
+    let m;
+    if (typeof e.data === "string") {
+      m = JSON.parse(e.data);
+    } else {
+      const view = new DataView(e.data);
+      const headLen = view.getUint16(0);
+      const headBytes = new Uint8Array(e.data, 2, headLen);
+      m = JSON.parse(new TextDecoder().decode(headBytes));
+      m.jpgBlob = new Blob([new Uint8Array(e.data, 2 + headLen)], {type: "image/jpeg"});
+    }
+    if (m.type === "frame") {
+      frameQueue.push(m);
+      if (initialBuffering) updateBuffering();
+      else if (!playing) playFrames();
+    } else if (m.type === "applied") {
+      const appliedActions = canonicalActions(m.actions || (m.action || "idle").split(","));
+      if (inputAt && sameActions(appliedActions, desiredActions)) {
+        inputLatency = performance.now() - inputAt;
+        inputAt = 0;
+      }
+      appliedQueue.push(m);
+      refreshKeyClasses();
+      updateHud();
+    } else if (m.type === "stats") {
+      genMs = m.gen_ms;
+      gpuMs = m.gpu_ms;
+      jpegMs = m.jpeg_ms;
+      sendMs = m.send_ms;
+      vram = m.vram_alloc != null ? {alloc: m.vram_alloc, total: m.vram_total} : null;
+      updateHud();
+    } else if (m.type === "status") {
+      errorNote = "";
+      setStatus(m.stage);
+    } else if (m.type === "started") {
+      frameQueue = [];
+      appliedQueue = [];
+      inputLatency = null;
+      genMs = null;
+      gpuMs = null;
+      jpegMs = null;
+      sendMs = null;
+      playbackEpoch += 1;
+      playing = false;
+      startBuffering();
+      setStatus("running");
+      sendInput();
+    } else if (m.type === "done") {
+      streamDone = true;
+      updateBuffering();
+      setStatus("generation done");
+    } else if (m.type === "error") {
+      setStatus("error");
+      help.classList.remove("show");
+      initialBuffering = false;
+      bufferBox.classList.remove("show");
+      if (!playing && frameQueue.length) playFrames();
+      console.error(m.message);
+      errorNote = m.message ? m.message.slice(0, 90) : "";
+      updateHud();
+    }
+  };
+}
+connect();
+setInterval(updateHud, 1000);
+updateHud();
+
+async function playFrames(token = playbackEpoch) {
+  if (token !== playbackEpoch) return;
+  playing = true;
+  const frame = frameQueue.shift();
+  if (!frame) { playing = false; return; }
+  const startedAt = performance.now();
+  let url;
+  if (frame.jpgBlob) {
+    url = URL.createObjectURL(frame.jpgBlob);
+  } else {
+    url = "data:image/jpeg;base64," + frame.jpg;  // legacy text protocol
+  }
+  const previousUrl = currentImageUrl;
+  currentImageUrl = url;
+  img.src = url;
+  try { await img.decode(); } catch { /* keep playback moving */ }
+  if (previousUrl && previousUrl.startsWith("blob:")) URL.revokeObjectURL(previousUrl);
+  frameTimes.push(performance.now());
+  if (appliedQueue.length && frame.chunk === appliedQueue[0].chunk) {
+    flashApplied(appliedQueue[0].actions || (appliedQueue[0].action || "idle").split(","));
+    appliedQueue.shift();
+    refreshKeyClasses();
+  }
+  if (frame.last && ws && ws.readyState === 1)
+    ws.send(JSON.stringify({type:"displayed", chunk:frame.chunk, epoch:frame.epoch}));
+  updateHud();
+  const elapsed = performance.now() - startedAt;
+  setTimeout(() => playFrames(token), Math.max(0, FRAME_MS - elapsed));
+}
+
+function sendInput() {
+  if (ws && ws.readyState === 1)
+    ws.send(JSON.stringify({type:"input",
+                            actions:desiredActions.length ? desiredActions : ["idle"]}));
+}
+function refreshKeyClasses() {
+  for (const k of KEYS) {
+    keyEls[k.action].classList.toggle("pressed", pressedOrder.includes(k.action));
+  }
+}
+function updateDesired() {
+  const next = canonicalActions(pressedOrder);
+  if (!sameActions(next, desiredActions)) {
+    desiredActions = next;
+    inputAt = performance.now();
+  }
+  refreshKeyClasses();
+  sendInput();
+}
+function editingText(e) {
+  return e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+}
+addEventListener("keydown", e => {
+  if (e.code === "Escape") {
+    if (e.repeat) return;
+    document.getElementById("settings").classList.toggle("show");
+    e.preventDefault();
+    return;
+  }
+  const a = KEYMAP[e.code];
+  if (!a || editingText(e) || (!extraControls && EXTRA_ACTIONS.has(a))) return;
+  if (!pressedOrder.includes(a)) {
+    pressedOrder.push(a);
+    updateDesired();
+  }
+  e.preventDefault();
+});
+addEventListener("keyup", e => {
+  const a = KEYMAP[e.code];
+  if (!a) return;
+  pressedOrder = pressedOrder.filter(x => x !== a);
+  updateDesired();
+  e.preventDefault();
+});
+addEventListener("blur", () => {
+  pressedOrder = [];
+  updateDesired();
+});
+
+function flashApplied(actions) {
+  for (const action of actions) {
+    const el = keyEls[action];
+    if (el) {
+      el.classList.add("applied");
+      setTimeout(() => el.classList.remove("applied"), 520);
+    }
+  }
+}
+
+async function readImage() {
+  const file = document.getElementById("image").files[0];
+  if (!file) return null;
+  const bitmap = await createImageBitmap(file);
+  const tw = 832, th = 464, aspect = tw / th;
+  let sw = bitmap.width, sh = bitmap.height, sx = 0, sy = 0;
+  if (sw / sh > aspect) {
+    sw = sh * aspect;
+    sx = (bitmap.width - sw) / 2;
+  } else {
+    sh = sw / aspect;
+    sy = (bitmap.height - sh) / 2;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, tw, th);
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, tw, th);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.92).split(",", 2)[1];
+}
+document.getElementById("plus").onclick = () => {
+  panel.classList.toggle("open");
+};
+function setMode(mode) {
+  img.className = mode === "cover" ? "" : mode;
+  for (const el of document.querySelectorAll("#settings .opt[data-mode]")) {
+    el.classList.toggle("sel", el.dataset.mode === mode);
+    el.setAttribute("aria-pressed", el.dataset.mode === mode);
+  }
+}
+for (const el of document.querySelectorAll("#settings .opt[data-mode]"))
+  el.onclick = () => setMode(el.dataset.mode);
+function positionKeys() {
+  for (const k of KEYS) {
+    keyEls[k.action].style.gridColumn = extraControls && k.wideCol ? k.wideCol : k.col;
+    keyEls[k.action].style.gridRow = extraControls && k.wideRow ? k.wideRow : k.row;
+  }
+}
+document.getElementById("extraControls").onclick = e => {
+  extraControls = !extraControls;
+  positionKeys();
+  e.currentTarget.textContent = `extra controls: ${extraControls ? "on" : "off"}`;
+  e.currentTarget.classList.toggle("sel", extraControls);
+  document.getElementById("stage").classList.toggle("extras-on", extraControls);
+  if (!extraControls) {
+    pressedOrder = pressedOrder.filter(a => !EXTRA_ACTIONS.has(a));
+    updateDesired();
+  }
+};
+setMode("cover");
+document.getElementById("settings").onclick = e => {
+  if (e.target.id === "settings") e.currentTarget.classList.remove("show");
+};
+function dismissHelp() {
+  help.classList.remove("show");
+}
+document.getElementById("view").addEventListener("pointerdown", dismissHelp);
+help.classList.add("show");
+setTimeout(dismissHelp, 8000);
+document.getElementById("start").onclick = async () => {
+  if (!ws || ws.readyState !== 1) return;
+  document.getElementById("prompt").blur();
+  panel.classList.remove("open");
+  dismissHelp();
+  try {
+    const image = await readImage();
+    ws.send(JSON.stringify({type:"start",
+                            prompt:document.getElementById("prompt").value,
+                            frames:512, image}));
+  } catch (err) {
+    help.classList.remove("show");
+    setStatus("image decode failed");
+    console.error(err);
+  }
+};
+</script>
+</body>
+</html>

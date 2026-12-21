@@ -1,0 +1,44 @@
+b16-world
+Copyright 2026 origami-65537
+
+This product includes code developed by Apple Inc. (FastFrames) under the
+Apple Sample Code License. See b16/licenses/AppleSampleCode.txt in installed
+distributions or engine/b16/licenses/AppleSampleCode.txt in the source tree.
+
+In addition, the following files currently contain implementation portions
+derived from Apple FastFrames:
+
+- engine/b16/refiner.py
+- engine/b16/pixel_decoder.py
+- engine/b16/conditioning.py
+
+Original Apple code in those files remains under the Apple Sample Code
+License (see engine/b16/licenses/AppleSampleCode.txt in the source tree or
+b16/licenses/AppleSampleCode.txt in installed distributions). Modifications
+by origami-65537 are licensed under Apache-2.0, as noted in each file header.
+
+The packaged b16/licenses directory also carries the ACKNOWLEDGEMENTS and
+LICENSE_LINGBOT files referenced by the Apple license footer, so installed
+distributions are self-contained. Their presence does not mean LingBot
+upstream code or weights are distributed.
+
+LingBot-World v2 model weights are NOT distributed with this software.
+They are licensed CC BY-NC-SA 4.0 by the Robbyant Team (non-commercial
+use only, attribution required, share-alike on derivatives).
+https://github.com/Robbyant/lingbot-world-v2
+
+`bench/stonehenge_preset.pt.xz` is not Apache-2.0 project code. It is a
+derived data artifact based on the upstream LingBot-World v2 Stonehenge
+example and model pipeline, and is conservatively distributed under the
+upstream CC BY-NC-SA 4.0 terms. See `bench/STONEHENGE_PRESET.md` and
+`engine/b16/licenses/LICENSE_LINGBOT`.
+
+`app/b16_app/presets/greatwall.pt.xz` is likewise a derived data artifact
+based on upstream LingBot-World v2 example 04 and the model pipeline, and is
+conservatively distributed under the same CC BY-NC-SA 4.0 terms.
+Model weights required at runtime are not bundled in this repository. The
+install flow downloads them separately from Hugging Face. The preconverted
+umT5 text encoder mirror at `65537k/umt5-xxl-encoder-bf16` is Apache-2.0;
+its weight shards and config are byte-for-byte repackaged from
+`ai-toolkit/umt5_xxl_encoder`, derived from Google's Apache-2.0 umT5-XXL.
+The Wan2.1 VAE is Apache-2.0 by Alibaba.
